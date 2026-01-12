@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fun with Interjections! (100 Words)</title>
+    <style>
+        :root { --primary: #FF6B6B; --secondary: #4ECDC4; --accent: #FFE66D; --dark: #2F2F2F; }
+        body { font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif; background-color: #f0f9ff; color: var(--dark); margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        .container { background: white; width: 95%; max-width: 800px; padding: 20px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border: 5px solid var(--secondary); }
+        h1 { text-align: center; color: var(--primary); font-size: 2.5em; text-shadow: 2px 2px #eee; margin-bottom: 10px; }
+        .intro-text { text-align: center; margin-bottom: 20px; color: #555; font-size: 1.1em; }
+        .word-list { display: flex; flex-direction: column; gap: 15px; }
+        .card { background: #fff; border: 2px solid #e0e0e0; border-radius: 15px; padding: 15px; transition: transform 0.2s; position: relative; overflow: hidden; }
+        .card:hover { transform: scale(1.02); border-color: var(--primary); }
+        .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+        .word { font-size: 1.8em; font-weight: bold; color: var(--secondary); }
+        .play-btn { background: var(--accent); border: none; border-radius: 50%; width: 45px; height: 45px; cursor: pointer; font-size: 1.2em; box-shadow: 0 4px 0 #d4c04d; }
+        .play-btn:active { transform: translateY(2px); box-shadow: none; }
+        .meaning { color: #666; font-size: 1.1em; margin: 5px 0; }
+        .usage { background: #fff9e6; padding: 10px; border-radius: 8px; border-left: 5px solid var(--accent); font-style: italic; }
+        .pagination { display: flex; justify-content: space-between; align-items: center; margin-top: 30px; }
+        .nav-btn { padding: 12px 25px; border: none; border-radius: 10px; background: var(--primary); color: white; font-weight: bold; font-size: 1em; cursor: pointer; box-shadow: 0 4px 0 #c44d4d; }
+        .nav-btn:disabled { background: #ccc; box-shadow: none; cursor: not-allowed; }
+        .page-counter { font-weight: bold; color: var(--dark); font-size: 1.2em; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🎈 Wow! Interjections!</h1>
+    <p class="intro-text">Interjections are words we use to show big feelings!</p>
+    
+    <div id="wordList" class="word-list">
+        </div>
+
+    <div class="pagination">
+        <button id="prevBtn" class="nav-btn" onclick="movePage(-1)">⬅ Previous</button>
+        <div class="page-counter" id="pageDisplay">Page 1</div>
+        <button id="nextBtn" class="nav-btn" onclick="movePage(1)">Next ➡</button>
+    </div>
+</div>
+
+<script>
+    const data = [
+        {w: "Aah", m: "Used for help or when scared.", u: "Aah! There is a huge bug on my shoe!"},
+        {w: "Ahem", m: "Used to clear the throat or get attention.", u: "Ahem! I am waiting for you to finish."},
+        {w: "Aha", m: "Used when you find something or understand.", u: "Aha! I found the hidden treasure!"},
+        {w: "Alas", m: "Used to show sadness or pity.", u: "Alas, the beautiful cake has fallen over."},
+        {w: "Argh", m: "Used when you are frustrated or annoyed.", u: "Argh! This toy is so hard to put together!"},
+        {w: "Awesome", m: "Used to show you are very impressed.", u: "Awesome! You got an A on your test!"},
+        {w: "Aw", m: "Used to show something is cute or sad.", u: "Aw, look at the tiny little puppy!"},
+        {w: "Bah", m: "Used to show you don't care or disagree.", u: "Bah! I don't believe in ghosts."},
+        {w: "Bingo", m: "Used when something is exactly right.", u: "Bingo! That is the correct answer!"},
+        {w: "Boo", m: "Used to scare someone or show dislike.", u: "Boo! Did I frighten you?"},
+        {w: "Bravo", m: "Used to cheer for a great job.", u: "Bravo! That was a wonderful piano song!"},
+        {w: "Brrr", m: "Used when you feel very cold.", u: "Brrr! It is freezing outside today!"},
+        {w: "Cheers", m: "Used as a toast or to say thanks.", u: "Cheers! Let's celebrate your birthday!"},
+        {w: "Darn", m: "Used when you are slightly annoyed.", u: "Darn! I missed the school bus."},
+        {w: "Doh", m: "Used when you realize you made a mistake.", u: "Doh! I forgot my lunch box at home."},
+        {w: "Eek", m: "Used when you are suddenly scared.", u: "Eek! A mouse ran across the floor!"},
+        {w: "Eh", m: "Used to ask for a repeat or agreement.", u: "It’s a nice day, eh?"},
+        {w: "Eureka", m: "Used when you discover something great.", u: "Eureka! I solved the math problem!"},
+        {w: "Eww", m: "Used when something is gross or yucky.", u: "Eww! There is mud on my new shirt!"},
+        {w: "Fantastic", m: "Used to show great excitement.", u: "Fantastic! We are going to the zoo!"},
+        {w: "Gosh", m: "Used to show surprise.", u: "Gosh, you have grown so tall!"},
+        {w: "Gee", m: "Used to show wonder or enthusiasm.", u: "Gee, thanks for the amazing gift!"},
+        {w: "Grrr", m: "Used when you are feeling angry.", u: "Grrr! I'm so mad my toy broke!"},
+        {w: "Gulp", m: "Used to show fear or nervousness.", u: "Gulp! I have to speak in front of the class."},
+        {w: "Ha-ha", m: "Used to show that something is funny.", u: "Ha-ha! That was a very funny joke!"},
+        {w: "Halt", m: "Used to tell someone to stop.", u: "Halt! You cannot go past this line!"},
+        {w: "Hello", m: "Used to greet someone.", u: "Hello! How are you doing today?"},
+        {w: "Hey", m: "Used to get someone's attention.", u: "Hey! Look at this cool rock I found!"},
+        {w: "Hi", m: "A short, friendly way to say hello.", u: "Hi there! Want to play with me?"},
+        {w: "Hooray", m: "Used to celebrate a victory.", u: "Hooray! Our team won the game!"},
+        {w: "Huh", m: "Used when you are confused.", u: "Huh? I don't understand the question."},
+        {w: "Humph", m: "Used to show you are annoyed or doubtful.", u: "Humph! I don't think that's fair."},
+        {w: "Hush", m: "Used to tell someone to be quiet.", u: "Hush! The baby is sleeping."},
+        {w: "Ick", m: "Used for something dirty or gross.", u: "Ick! I stepped in a sticky puddle!"},
+        {w: "Indeed", m: "Used to agree or show emphasis.", u: "It is a very hot day indeed."},
+        {w: "Jeez", m: "Used to show surprise or mild anger.", u: "Jeez, that's a lot of homework!"},
+        {w: "Kaboom", m: "Used for a loud explosion sound.", u: "Kaboom! The fireworks went off!"},
+        {w: "Lo", m: "Used to tell people to look at something.", u: "Lo and behold, the king arrived!"},
+        {w: "Look", m: "Used to draw attention to something.", u: "Look! There's a rainbow in the sky!"},
+        {w: "Mmm", m: "Used when food tastes delicious.", u: "Mmm! This chocolate cake is so good!"},
+        {w: "My", m: "Used to show surprise (like 'My oh my').", u: "My, what a big dog you have!"},
+        {w: "Nah", m: "A casual way to say no.", u: "Nah, I don't want to play cards."},
+        {w: "No", m: "Used to refuse or disagree.", u: "No, you cannot eat cookies before dinner."},
+        {w: "Now", m: "Used to get attention or warn.", u: "Now, listen carefully to the rules."},
+        {w: "Oh", m: "Used to show surprise or realization.", u: "Oh! I didn't see you standing there!"},
+        {w: "Ooh", m: "Used to show wonder or amazement.", u: "Ooh! Look at the pretty lights!"},
+        {w: "Oops", m: "Used for a small mistake.", u: "Oops! I dropped my crayon."},
+        {w: "Ouch", m: "Used to express sudden pain.", u: "Ouch! The rose bush pricked my finger!"},
+        {w: "Oy", m: "Used to express annoyance or pain.", u: "Oy! That hurts my ears!"},
+        {w: "Phew", m: "Used to show relief.", u: "Phew! I'm glad that test is over."},
+        {w: "Please", m: "Used to ask for something politely.", u: "Please, can I have some more juice?"},
+        {w: "Poof", m: "Used when something disappears.", u: "Poof! The magician made the bird vanish."},
+        {w: "Psst", m: "Used to whisper for attention.", u: "Psst! Do you know the secret password?"},
+        {w: "Rats", m: "Used when something goes wrong.", u: "Rats! I lost my favorite pen."},
+        {w: "Shh", m: "Used to tell someone to be silent.", u: "Shh! We are in the library."},
+        {w: "Shoo", m: "Used to drive away an animal.", u: "Shoo! Get off the kitchen table, kitty!"},
+        {w: "Snap", m: "Used when you remember something suddenly.", u: "Snap! I forgot to lock the door."},
+        {w: "Thanks", m: "Used to show gratitude.", u: "Thanks for helping me with my bag!"},
+        {w: "Tush", m: "Used to dismiss what someone said.", u: "Tush! It's just a little bit of rain."},
+        {w: "Ugh", m: "Used to show disgust or boredom.", u: "Ugh, I have to clean my room again."},
+        {w: "Uh-huh", m: "Used to say yes or agree.", u: "Uh-huh, I saw the movie yesterday."},
+        {w: "Uh-oh", m: "Used when something is wrong.", u: "Uh-oh, the vase is starting to wobble!"},
+        {w: "Uh-uh", m: "Used to say no.", u: "Uh-uh, I'm not touching that slimy frog."},
+        {w: "Um", m: "Used when you are thinking or unsure.", u: "I think... um... the answer is four."},
+        {w: "Voila", m: "Used to present something finished.", u: "Voila! My drawing is finally done!"},
+        {w: "Wha", m: "Used for extreme surprise.", u: "Wha? How did you do that trick?"},
+        {w: "Whew", m: "Used for relief or being tired.", u: "Whew! That was a long walk home."},
+        {w: "Whoa", m: "Used to tell someone to slow down.", u: "Whoa! You're running too fast!"},
+        {w: "Whoops", m: "Used when you make a clumsy mistake.", u: "Whoops! I tripped on the rug."},
+        {w: "Wow", m: "Used to show great wonder.", u: "Wow! This is the best day ever!"},
+        {w: "Yay", m: "Used to show great joy.", u: "Yay! It's finally summer vacation!"},
+        {w: "Yeah", m: "A common way to say yes.", u: "Yeah, I'd love to go to the park."},
+        {w: "Yikes", m: "Used for a scary or messy situation.", u: "Yikes! Look at all that spilled paint!"},
+        {w: "Yippee", m: "Used to show excitement.", u: "Yippee! We're having pizza for dinner!"},
+        {w: "Yuck", m: "Used for something that tastes bad.", u: "Yuck! I don't like broccoli at all."},
+        {w: "Yum", m: "Used for something that tastes good.", u: "Yum! These strawberries are sweet."},
+        {w: "Zap", m: "Used for a sudden speed or power.", u: "Zap! The lightning hit the tree."},
+        {w: "Zowie", m: "An old word for 'Wow'.", u: "Zowie! That's a huge mountain!"},
+        {w: "Zzz", m: "Used to represent sleeping.", u: "Zzz... the cat is taking a nap."},
+        {w: "Blah", m: "Used when something is boring.", u: "Everything she said was just blah, blah, blah."},
+        {w: "Duh", m: "Used for something very obvious.", u: "Duh! Of course the sun is hot."},
+        {w: "Goodness", m: "Used to show surprise or shock.", u: "My goodness! Look at this mess!"},
+        {w: "Great", m: "Used to show happiness or sarcasm.", u: "Great! Now we have a flat tire."},
+        {w: "Help", m: "Used when you need assistance.", u: "Help! I can't get my kite out of the tree!"},
+        {w: "Heya", m: "A very friendly, casual hello.", u: "Heya! How's it going?"},
+        {w: "Hmm", m: "Used when you are thinking hard.", u: "Hmm, I wonder where I left my keys."},
+        {w: "Hurrah", m: "Another way to say Hooray.", u: "Three cheers for the team, hurrah!"},
+        {w: "Oh-no", m: "Used when something bad happens.", u: "Oh-no! I lost my favorite toy!"},
+        {w: "Okey-dokey", m: "A funny way to say okay.", u: "Okey-dokey! I'll be there in a minute."},
+        {w: "Ouchie", m: "A kid's word for a little pain.", u: "I have a tiny ouchie on my knee."},
+        {w: "Phew", m: "Used when you finish something hard.", u: "Phew! That was a lot of running."},
+        {w: "Right", m: "Used to show you understand.", u: "Right, I see what you mean now."},
+        {w: "Sure", m: "Used to agree with someone.", u: "Sure, you can borrow my pencil."},
+        {w: "Tada", m: "Used when showing something new.", u: "Tada! I cleaned my whole room!"},
+        {w: "Tut-tut", m: "Used to show you don't approve.", u: "Tut-tut, you shouldn't be jumping on the bed."},
+        {w: "Wait", m: "Used to stop someone for a second.", u: "Wait! Don't leave without your hat!"},
+        {w: "Well", m: "Used to start a sentence or show surprise.", u: "Well, I never expected to see you here!"},
+        {w: "Yawn", m: "Used when you are feeling sleepy.", u: "Yawn... is it bedtime yet?"},
+        {w: "Yes", m: "Used to give a positive answer.", u: "Yes, I would like an apple please."},
+        {w: "Yippee", m: "Used for being very, very happy.", u: "Yippee! Tomorrow is a holiday!"}
+    ];
+
+    let currentPage = 1;
+    const perPage = 5;
+    const totalPages = Math.ceil(data.length / perPage);
+
+    function displayPage() {
+        const list = document.getElementById('wordList');
+        list.innerHTML = '';
+        
+        const start = (currentPage - 1) * perPage;
+        const end = start + perPage;
+        const currentItems = data.slice(start, end);
+
+        currentItems.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `
+                <div class="card-header">
+                    <span class="word">${item.w}</span>
+                    <button class="play-btn" onclick="say('${item.w}')" title="Listen">🔊</button>
+                </div>
+                <div class="meaning"><strong>Meaning:</strong> ${item.m}</div>
+                <div class="usage"><strong>Try saying:</strong> "${item.u}"</div>
+            `;
+            list.appendChild(card);
+        });
+
+        document.getElementById('pageDisplay').innerText = `Page ${currentPage} of ${totalPages}`;
+        document.getElementById('prevBtn').disabled = currentPage === 1;
+        document.getElementById('nextBtn').disabled = currentPage === totalPages;
+        window.scrollTo(0, 0);
+    }
+
+    function movePage(dir) {
+        currentPage += dir;
+        displayPage();
+    }
+
+    function say(text) {
+        const msg = new SpeechSynthesisUtterance(text);
+        msg.rate = 0.9; // Slightly slower for kids to hear clearly
+        msg.pitch = 1.2; // Friendly higher pitch
+        window.speechSynthesis.speak(msg);
+    }
+
+    displayPage();
+</script>
+
+</body>
+</html>
